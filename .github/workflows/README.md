@@ -1,10 +1,10 @@
 # CI/CD Workflows
 
-## CI — Pull Request & Main Branch Checks
+## CI — Pull Request Checks
 
-Trigger: `push` to `main`, `pull_request` targeting `main`
+Trigger: `pull_request` targeting `main`
 
-Runs automatically on pushes and PRs against `main`:
+Runs automatically on PRs against `main`:
 - **Environment**: Python 3.12 on Ubuntu (`ubuntu-latest`)
 - **Steps**: `ruff check`, `ruff format --check`, `mypy`, `pytest --cov=src/`
 
@@ -12,22 +12,22 @@ All steps must pass before merging.
 
 ## CD — Automatic Release & Publishing
 
-Trigger: Runs automatically after the `CI` workflow succeeds on a `push` to `main`.
+Trigger: `push` to `main` (e.g., when a PR is merged) or manual `workflow_dispatch`.
 
-If `CI` fails, the CD workflow does **not** build, publish, or tag anything. When `CI` passes, it checks whether `version` in `pyproject.toml` already has a `v<version>` git tag; if not, it:
+Checks whether `version` in `pyproject.toml` already has a `v<version>` git tag; if not, it:
 1. Builds the sdist and wheel (`python -m build`)
 2. Publishes the package to PyPI using `secrets.PYPI_TOKEN`
-3. Creates and pushes the `v<version>` git tag on the tested commit
+3. Creates and pushes the `v<version>` git tag
 4. Creates a GitHub Release with auto-generated release notes
 
 If the `v<version>` tag already exists, the workflow skips releasing and exits cleanly.
 
-## Branch Protection (`main`)
+## Branch Protection (`main`) — Required
 
-To block failing PRs and direct pushes from reaching `main`, enable a GitHub Ruleset or Branch Protection Rule on `main`:
+Because CI runs on PRs and CD runs directly on `push` to `main`, enforce a GitHub Ruleset or Branch Protection Rule on `main`:
 - **Require a pull request before merging** (blocks direct pushes to `main`)
 - **Require status checks to pass before merging** → select `ci` (and enable **Require branches to be up to date before merging**)
-- **Do not allow bypassing the above settings** (recommended)
+- **Do not allow bypassing the above settings** (including admins)
 
 ## Creating a Release
 
