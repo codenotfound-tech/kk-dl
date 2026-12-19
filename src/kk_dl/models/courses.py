@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Optional
 
 from pydantic import BaseModel, HttpUrl
 
@@ -21,10 +21,10 @@ class Course(BaseModel):
     slug: str
     title: str
     thumbnail_url: HttpUrl
-    tutors: List[Tutor]
+    tutors: list[Tutor]
     popularity: int
     difficulty_level: Optional[str]
-    categories: List[Category]
+    categories: list[Category]
     plan: str
 
 
@@ -36,5 +36,5 @@ class Metadata(BaseModel):
 
 
 class ApiResponse(BaseModel):
-    courses: List[Course]
+    courses: list[Course]
     metadata: Metadata

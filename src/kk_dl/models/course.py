@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Optional
 
 from pydantic import BaseModel, HttpUrl
 
@@ -29,7 +29,7 @@ class Module(BaseModel):
     title: str
     position: int
     lessons_count: int
-    lessons: List[Lesson]
+    lessons: list[Lesson]
 
 
 class IncludesSection(BaseModel):
@@ -49,15 +49,15 @@ class CourseDetail(BaseModel):
     slug: str
     title: str
     thumbnail_url: HttpUrl
-    tutors: List[Tutor]
+    tutors: list[Tutor]
     popularity: int
     difficulty_level: Optional[str]
-    categories: List[Category]
+    categories: list[Category]
     plan: str
     excerpt: Optional[str]
     description: str
     lessons_count: int
     userback_id: Optional[str]
     hidden: bool
-    modules: List[Module]
+    modules: list[Module]
     includes_section: IncludesSection

@@ -1,5 +1,3 @@
-from typing import List
-
 import requests
 
 from kk_dl.models.course import CourseDetail
@@ -14,7 +12,7 @@ def fetch_courses(page: int, limit: int) -> ApiResponse:
     return ApiResponse(**data)
 
 
-def collect_all_courses() -> List[Course]:
+def collect_all_courses() -> list[Course]:
     all_courses = []
     page = 1
     limit = 30

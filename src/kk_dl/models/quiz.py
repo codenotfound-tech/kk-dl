@@ -1,19 +1,19 @@
 import concurrent.futures
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Optional
 
 import requests
 
 
 @dataclass
 class QuizQuestion:
-    _id: Dict[str, str]
+    _id: dict[str, str]
     type: int
-    correctAnswers: List[str]  # noqa: N815
-    code: Dict[str, str]
+    correctAnswers: list[str]  # noqa: N815
+    code: dict[str, str]
     question: str
-    answers: List[str]
-    labels: Optional[List[str]] = None
+    answers: list[str]
+    labels: Optional[list[str]] = None
     documentationLink: Optional[str] = None  # noqa: N815
     explanation: Optional[str] = None
     topic: Optional[str] = None
@@ -21,14 +21,14 @@ class QuizQuestion:
 
 @dataclass
 class Quiz:
-    _id: Dict[str, str]
-    questions: Dict[str, str]
+    _id: dict[str, str]
+    questions: dict[str, str]
     name: Optional[str] = None
     topic: Optional[str] = None
     projectId: Optional[str] = None  # noqa: N815
     order: Optional[str] = None
 
-    def fetch_questions(self) -> List[QuizQuestion]:
+    def fetch_questions(self) -> list[QuizQuestion]:
         quiz_questions = []
 
         def fetch_question(question_id):

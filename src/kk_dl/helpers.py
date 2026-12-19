@@ -2,7 +2,7 @@ import logging
 import re
 import string
 from pathlib import Path
-from typing import List, Optional
+from typing import Optional
 
 import prettytable
 import requests
@@ -13,7 +13,7 @@ from kk_dl.models.courses import Course
 logger = logging.getLogger(__name__)
 
 
-def parse_input(input_str: str) -> List[int]:
+def parse_input(input_str: str) -> list[int]:
     """
     Parse the input string and return a list of integers based on the given logic.
 
@@ -30,7 +30,7 @@ def parse_input(input_str: str) -> List[int]:
         [1, 2, 3, 6, 7, 8, 10, 11]
     """
     ranges = input_str.split(",")
-    result: List[int] = []
+    result: list[int] = []
 
     for r in ranges:
         if "-" in r:
@@ -44,7 +44,7 @@ def parse_input(input_str: str) -> List[int]:
     return result
 
 
-def select_courses(courses: List[Course]) -> List[Course]:
+def select_courses(courses: list[Course]) -> list[Course]:
     """
     Display a table of courses and ask the user to select one or
     multiple courses by entering its number.

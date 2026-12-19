@@ -272,7 +272,8 @@ def get_session_token_from_browser(
         # --- Step 4: if not yet captured, wait for user to sign in / open a course ---
         if not token:
             print(
-                "Please sign in to KodeKloud (or open a course/lesson) in the browser window.\n"
+                "Please sign in to KodeKloud (or open a course/lesson) "
+                "in the browser window.\n"
                 "Waiting for authentication token..."
             )
             for _ in range(180):  # wait up to 3 minutes, pumping Playwright events
