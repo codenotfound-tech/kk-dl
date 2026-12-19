@@ -5,7 +5,7 @@
 Trigger: `push` to `main`, `pull_request` targeting `main`
 
 Runs automatically on pushes and PRs against `main`:
-- **Matrix**: Python 3.10, 3.11, 3.12, 3.13 × Ubuntu, macOS, Windows
+- **Environment**: Python 3.12 on Ubuntu (`ubuntu-latest`)
 - **Steps**: `ruff check`, `ruff format --check`, `mypy`, `pytest --cov=src/`
 
 All steps must pass before merging.
