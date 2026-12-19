@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kk-dl — KodeKloud CLI Downloader</title>
+  <meta name="description" content="Command-line tool to download KodeKloud course videos, resources, and quizzes for offline personal study." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --ink: #161614;
+      --ink-2: #57564f;
+      --ink-3: #85837a;
+      --line: #e2e0d8;
+      --line-strong: #c8c5b9;
+      --accent: #c2410c;
+      --accent-bg: #fff3ed;
+      --code-bg: #18181b;
+      --code-ink: #f4f4f5;
+      --max-w: 1040px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top Bar */
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .logo-name {
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .logo-ver {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--ink-3);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 0.88rem;
+      color: var(--ink-2);
+    }
+    nav a:hover { color: var(--ink); }
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .top-links a {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .top-links a:hover { border-color: var(--line-strong); background: var(--surface); }
+    .top-links a.solid {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .top-links a.solid:hover { background: #2c2c28; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 56px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: end;
+    }
+    .kicker {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .lead {
+      font-size: 1.02rem;
+      color: var(--ink-2);
+      max-width: 520px;
+    }
+
+    /* Install panel */
+    .install-panel {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .install-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfaf7;
+    }
+    .pm-tabs { display: flex; gap: 2px; }
+    .pm-tab {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: transparent;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .pm-tab:hover { color: var(--ink); }
+    .pm-tab.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .copy-btn {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--ink); border-color: var(--ink); }
+    .install-code {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 16px 18px;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .install-code .dollar { color: #a1a1aa; user-select: none; }
+    .install-meta {
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: var(--ink-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Section scaffold */
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .sec-header {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 32px;
+      margin-bottom: 36px;
+      align-items: baseline;
+    }
+    .sec-tag {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    /* Feature index (Swiss bordered grid) */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--line-strong);
+      border-left: 1px solid var(--line-strong);
+      background: var(--surface);
+    }
+    .feature {
+      padding: 24px;
+      border-right: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .feature-num {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .feature h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .feature p {
+      font-size: 0.88rem;
+      color: var(--ink-2);
+    }
+    .feature code, .faq-a code, .cli-table code {
+      font-size: 0.84em;
+      background: #efede6;
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Walkthrough */
+    .walk-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line-strong);
+      border-radius: 8px 8px 0 0;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .walk-tab {
+      text-align: left;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--line);
+      cursor: pointer;
+      color: var(--ink-2);
+      transition: background 0.15s ease;
+    }
+    .walk-tab:last-child { border-right: none; }
+    .walk-tab:hover { background: #fbfaf7; color: var(--ink); }
+    .walk-tab.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .walk-tab .num {
+      display: block;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      opacity: 0.65;
+      margin-bottom: 2px;
+    }
+    .walk-tab .label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .walk-frame {
+      border: 1px solid var(--line-strong);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+      background: #10141e;
+    }
+    .walk-cmdbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: #18181b;
+      color: #e4e4e7;
+      font-size: 0.83rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .walk-cmdbar code { overflow-x: auto; white-space: nowrap; }
+    .walk-cmdbar .copy-btn {
+      background: #27272a;
+      color: #e4e4e7;
+      border-color: #3f3f46;
+    }
+    .walk-cmdbar .copy-btn:hover { border-color: #a1a1aa; color: #fff; }
+    .walk-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* CLI Reference */
+    .cli-wrap {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .cli-box {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .cli-head {
+      padding: 12px 18px;
+      background: #fbfaf7;
+      border-bottom: 1px solid var(--line);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .cli-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    .cli-table td {
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .cli-table tr:last-child td { border-bottom: none; }
+    .cli-table td:first-child {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.82rem;
+      color: var(--accent);
+      white-space: nowrap;
+      width: 38%;
+    }
+    .cli-table td:last-child { color: var(--ink-2); }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 32px;
+    }
+    .faq-list { border-top: 1px solid var(--line-strong); }
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 16px 0;
+    }
+    summary {
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--ink-3);
+      font-size: 1.05rem;
+    }
+    details[open] summary::after { content: "−"; color: var(--accent); }
+    .faq-a {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--ink-2);
+    }
+    .faq-a pre {
+      margin-top: 10px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
+
+    .callout {
+      margin-top: 28px;
+      padding: 14px 18px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-bg);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0;
+      font-size: 0.85rem;
+      color: var(--ink-3);
+    }
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .foot-links { display: flex; gap: 20px; }
+    .foot-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      nav { display: none; }
+      .hero-grid, .sec-header, .cli-wrap, .faq-grid { grid-template-columns: 1fr; gap: 20px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .walk-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .walk-tab { border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 560px) {
+      .feature-grid, .walk-tabs { grid-template-columns: 1fr; }
+      .hero { padding: 44px 0 40px; }
+      section { padding: 44px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <a href="#" class="logo">
+        <span class="logo-name">kk-dl</span>
+        <span class="logo-ver">v0.1.1</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#cli">CLI</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="top-links">
+        <a href="https://pypi.org/project/kk-dl/" target="_blank" rel="noopener">PyPI</a>
+        <a class="solid" href="https://github.com/codenotfound-tech/kk-dl" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="kicker">Open-Source Python CLI</div>
+          <h1>Save KodeKloud courses &amp; quizzes for <em>offline</em> study.</h1>
+          <p class="lead">
+            A straightforward command-line downloader with automatic Chrome login, selectable video quality and container formats, built-in Vimeo TLS impersonation, and Markdown quiz export.
+          </p>
+        </div>
+
+        <div class="install-panel">
+          <div class="install-bar">
+            <div class="pm-tabs" role="tablist" aria-label="Install method">
+              <button class="pm-tab active" role="tab" aria-selected="true" data-cmd='pip install "kk-dl[browser]"'>pip</button>
+              <button class="pm-tab" role="tab" aria-selected="false" data-cmd='pipx install "kk-dl[browser]"'>pipx</button>
+              <button class="pm-tab" role="tab" aria-selected="false" data-cmd='uv tool install "kk-dl[browser]"'>uv</button>
+              <button class="pm-tab" role="tab" aria-selected="false" data-cmd="pip install kk-dl">minimal</button>
+            </div>
+            <button class="copy-btn" id="copyInstall">Copy</button>
+          </div>
+          <div class="install-code">
+            <span class="dollar">$</span>
+            <code id="installCmd">pip install "kk-dl[browser]"</code>
+          </div>
+          <div class="install-meta">
+            <span>Python 3.9+</span>
+            <span>Requires FFmpeg</span>
+            <span>AGPL-3.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-header">
+          <div class="sec-tag">01 / Capabilities</div>
+          <h2>Built for reliable offline archiving without manual setup.</h2>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature">
+            <div class="feature-num">01</div>
+            <h3>Direct PyPI install</h3>
+            <p>Install in one line via <code>pip</code>, <code>pipx</code>, or <code>uv</code> — no cloning or manual dependency wrangling.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-num">02</div>
+            <h3>Automatic browser auth</h3>
+            <p>Pass <code>--browser</code> to connect to Chrome via Playwright/CDP and capture your live Bearer token.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-num">03</div>
+            <h3>Quality &amp; format control</h3>
+            <p>Pick <code>360p</code>–<code>1080p</code> and merge streams into <code>mp4</code>, <code>mkv</code>, or <code>webm</code> via FFmpeg.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-num">04</div>
+            <h3>Interactive picker or URL</h3>
+            <p>Select multiple courses using ranges like <code>1,6-9,10-11</code>, or pass a course URL directly.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-num">05</div>
+            <h3>Vimeo TLS impersonation</h3>
+            <p>Bundles <code>yt-dlp[curl-cffi]</code> out of the box to avoid Vimeo and Cloudflare fingerprint blocks.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-num">06</div>
+            <h3>Quiz Markdown export</h3>
+            <p>Run <code>kk-dl dl-quiz</code> to export quizzes into one combined file or one Markdown file per topic.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="walkthrough">
+      <div class="wrap">
+        <div class="sec-header">
+          <div class="sec-tag">02 / Walkthrough</div>
+          <h2>Four steps from install to organized folders.</h2>
+        </div>
+
+        <div class="walk-tabs" role="tablist">
+          <button class="walk-tab active" data-img="images/01-install-and-help.png" data-alt="Install kk-dl and inspect CLI help" data-cmd='pip install "kk-dl[browser]" && kk-dl dl --help'>
+            <span class="num">Step 01</span>
+            <span class="label">Install &amp; Verify</span>
+          </button>
+          <button class="walk-tab" data-img="images/02-browser-auth-and-select.png" data-alt="Authenticate via Chrome and select courses" data-cmd="kk-dl dl --browser -f mp4 -q 1080p -o ~/Downloads">
+            <span class="num">Step 02</span>
+            <span class="label">Auth &amp; Select</span>
+          </button>
+          <button class="walk-tab" data-img="images/03-download-and-output.png" data-alt="Download lessons and review directory structure" data-cmd="tree ~/Downloads/KodeKloud">
+            <span class="num">Step 03</span>
+            <span class="label">Download Output</span>
+          </button>
+          <button class="walk-tab" data-img="images/04-quiz-export.png" data-alt="Export KodeKloud quizzes to Markdown" data-cmd="kk-dl dl-quiz -o ./KodeKloudQuiz --sep">
+            <span class="num">Step 04</span>
+            <span class="label">Export Quizzes</span>
+          </button>
+        </div>
+
+        <div class="walk-frame">
+          <div class="walk-cmdbar">
+            <code id="walkCmd">pip install "kk-dl[browser]" &amp;&amp; kk-dl dl --help</code>
+            <button class="copy-btn" id="copyWalk">Copy</button>
+          </div>
+          <img id="walkImg" src="images/01-install-and-help.png" alt="Install kk-dl and inspect CLI help" />
+        </div>
+      </div>
+    </section>
+
+    <section id="cli">
+      <div class="wrap">
+        <div class="sec-header">
+          <div class="sec-tag">03 / Reference</div>
+          <h2>Command-line options.</h2>
+        </div>
+
+        <div class="cli-wrap">
+          <div class="cli-box">
+            <div class="cli-head">kk-dl dl [OPTIONS] [COURSE_URL]</div>
+            <table class="cli-table">
+              <tbody>
+                <tr><td>-q, --quality</td><td>Video resolution: <code>360p</code>, <code>480p</code>, <code>540p</code>, <code>720p</code>, <code>1080p</code>.</td></tr>
+                <tr><td>-f, --format</td><td>Container format: <code>mp4</code>, <code>mkv</code>, or <code>webm</code>.</td></tr>
+                <tr><td>-o, --output-dir</td><td>Directory where courses will be saved.</td></tr>
+                <tr><td>--browser</td><td>Capture Bearer token from Chrome via Playwright.</td></tr>
+                <tr><td>-c, --cookie</td><td>Cookie file exported from browser (not needed with <code>--browser</code>).</td></tr>
+                <tr><td>-mdc</td><td>Stop if the same video is downloaded this many times.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="cli-box">
+            <div class="cli-head">kk-dl dl-quiz [OPTIONS]</div>
+            <table class="cli-table">
+              <tbody>
+                <tr><td>-o, --output-dir</td><td>Destination folder for quiz Markdown files.</td></tr>
+                <tr><td>--sep</td><td>Write each quiz topic into a separate file.</td></tr>
+                <tr><td>-v, --verbose</td><td>Global flag (before subcommand) for debug logs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap faq-grid">
+        <div>
+          <div class="sec-tag">04 / Notes &amp; FAQ</div>
+          <h2 style="margin-top: 8px;">Prerequisites &amp; troubleshooting.</h2>
+        </div>
+        <div>
+          <div class="faq-list">
+            <details open>
+              <summary>Installing FFmpeg (macOS, Linux, Windows)</summary>
+              <div class="faq-a">
+                FFmpeg is required by <code>yt-dlp</code> to merge separate video and audio tracks.
+                <pre>brew install ffmpeg              # macOS
+sudo apt install ffmpeg          # Ubuntu / Debian
+winget install Gyan.FFmpeg       # Windows</pre>
+              </div>
+            </details>
+            <details>
+              <summary>Keeping Chrome login persistent across runs</summary>
+              <div class="faq-a">
+                Start Chrome with remote debugging and a dedicated profile, sign in once at <code>https://app.kodekloud.com</code>, then run <code>kk-dl dl --browser</code>:
+                <pre>"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --remote-debugging-port=9222 \
+  --user-data-dir=/tmp/kk-chrome</pre>
+              </div>
+            </details>
+            <details>
+              <summary>401 Unauthorized or TLS fingerprint errors</summary>
+              <div class="faq-a">
+                Bearer tokens expire after ~1 hour — re-run with <code>--browser</code> to refresh. For TLS blocks, update <code>yt-dlp[curl-cffi]</code> with <code>pip install -U "yt-dlp[curl-cffi]"</code>.
+              </div>
+            </details>
+          </div>
+
+          <div class="callout">
+            <strong>Personal Use Only:</strong> Intended strictly for offline personal study of KodeKloud courses you are legitimately enrolled in. Do not redistribute or share downloaded content.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div><code>kk-dl</code> · GNU AGPL-3.0 License</div>
+      <div class="foot-links">
+        <a href="https://github.com/codenotfound-tech/kk-dl" target="_blank" rel="noopener">Repository</a>
+        <a href="https://pypi.org/project/kk-dl/" target="_blank" rel="noopener">PyPI</a>
+        <a href="https://github.com/codenotfound-tech/kk-dl/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/codenotfound-tech/kk-dl/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const installCmd = document.getElementById("installCmd");
+    document.querySelectorAll(".pm-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pm-tab").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        installCmd.textContent = btn.dataset.cmd;
+      });
+    });
+
+    function bindCopy(btn, getText) {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(getText());
+          const orig = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = orig), 1400);
+        } catch (_) {}
+      });
+    }
+    bindCopy(document.getElementById("copyInstall"), () => installCmd.textContent);
+
+    const walkImg = document.getElementById("walkImg");
+    const walkCmd = document.getElementById("walkCmd");
+    document.querySelectorAll(".walk-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".walk-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        walkImg.src = tab.dataset.img;
+        walkImg.alt = tab.dataset.alt;
+        walkCmd.textContent = tab.dataset.cmd;
+      });
+    });
+    bindCopy(document.getElementById("copyWalk"), () => walkCmd.textContent);
+  </script>
+</body>
+</html>
