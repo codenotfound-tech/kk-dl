@@ -10,11 +10,24 @@ Runs automatically on pushes and PRs against `main`:
 
 All steps must pass before merging.
 
-## CD — Release Publishing
+## CD — Automatic Release & Publishing
 
-Trigger: `v*.*.*` tags (e.g., `v0.2.0`)
+Trigger: Runs automatically after the `CI` workflow succeeds on a `push` to `main`.
 
-Builds and publishes the package to PyPI.
+If `CI` fails, the CD workflow does **not** build, publish, or tag anything. When `CI` passes, it checks whether `version` in `pyproject.toml` already has a `v<version>` git tag; if not, it:
+1. Builds the sdist and wheel (`python -m build`)
+2. Publishes the package to PyPI using `secrets.PYPI_TOKEN`
+3. Creates and pushes the `v<version>` git tag on the tested commit
+4. Creates a GitHub Release with auto-generated release notes
+
+If the `v<version>` tag already exists, the workflow skips releasing and exits cleanly.
+
+## Branch Protection (`main`)
+
+To block failing PRs and direct pushes from reaching `main`, enable a GitHub Ruleset or Branch Protection Rule on `main`:
+- **Require a pull request before merging** (blocks direct pushes to `main`)
+- **Require status checks to pass before merging** → select `ci` (and enable **Require branches to be up to date before merging**)
+- **Do not allow bypassing the above settings** (recommended)
 
 ## Creating a Release
 
@@ -24,21 +37,16 @@ git checkout main
 git pull origin main
 
 # 2. Choose version based on changes:
-#    v0.3.0 — new features or breaking changes (middle number)
-#    v0.2.1 — bug fixes, minor improvements (last number)
-#    v1.0.0 — major release (first number)
+#    0.3.0 — new features or breaking changes (middle number)
+#    0.2.1 — bug fixes, minor improvements (last number)
+#    1.0.0 — major release (first number)
 
-# 3. Update version in pyproject.toml, commit, and tag
-#    Edit `version = "0.2.1"` in pyproject.toml
-git add pyproject.toml
-git commit -m "Bump version to 0.2.1"
-git tag v0.2.1
+# 3. Update version in pyproject.toml, src/kk_dl/__init__.py, and tests/test_kk_dl.py
+git add pyproject.toml src/kk_dl/__init__.py tests/test_kk_dl.py
+git commit -m "chore: bump version to 0.2.1"
 
-# 4. Push
-git push origin main --tags
-
-# 5. (Optional) Create release notes
-gh release create v0.2.1 --title "v0.2.1" --notes "Bug fixes"
+# 4. Push (or merge PR) to main
+git push origin main
 ```
 
-The CD workflow will automatically build and publish to PyPI when the tag is pushed.
+The CD workflow will automatically build, publish to PyPI, tag `v0.2.1`, and create the GitHub Release.
