@@ -8,10 +8,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("kk-dl-theme"); } catch (_) {}
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <style>
     :root {
       --bg: #f7f6f2;
       --surface: #ffffff;
+      --surface-subtle: #fbfaf7;
       --ink: #161614;
       --ink-2: #57564f;
       --ink-3: #85837a;
@@ -19,9 +28,34 @@
       --line-strong: #c8c5b9;
       --accent: #c2410c;
       --accent-bg: #fff3ed;
+      --inline-code-bg: #efede6;
+      --btn-solid-bg: #161614;
+      --btn-solid-ink: #ffffff;
+      --btn-solid-hover: #2c2c28;
       --code-bg: #18181b;
       --code-ink: #f4f4f5;
       --max-w: 1040px;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #111110;
+      --surface: #191917;
+      --surface-subtle: #20201d;
+      --ink: #f2f1ec;
+      --ink-2: #a8a69d;
+      --ink-3: #78766e;
+      --line: #292925;
+      --line-strong: #3b3a34;
+      --accent: #f97316;
+      --accent-bg: #261810;
+      --inline-code-bg: #252521;
+      --btn-solid-bg: #f2f1ec;
+      --btn-solid-ink: #111110;
+      --btn-solid-hover: #dcdad2;
+      --code-bg: #0a0a0c;
+      --code-ink: #f4f4f5;
+      color-scheme: dark;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,6 +67,7 @@
       line-height: 1.65;
       font-size: 15px;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -86,7 +121,7 @@
     .top-links {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 10px;
       font-size: 0.86rem;
       font-weight: 600;
     }
@@ -97,11 +132,30 @@
     }
     .top-links a:hover { border-color: var(--line-strong); background: var(--surface); }
     .top-links a.solid {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
+      background: var(--btn-solid-bg);
+      color: var(--btn-solid-ink);
+      border-color: var(--btn-solid-bg);
     }
-    .top-links a.solid:hover { background: #2c2c28; }
+    .top-links a.solid:hover { background: var(--btn-solid-hover); }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .theme-toggle:hover { color: var(--ink); border-color: var(--ink); }
+    .theme-toggle .icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 
     /* Hero */
     .hero {
@@ -153,7 +207,7 @@
       justify-content: space-between;
       padding: 8px 12px;
       border-bottom: 1px solid var(--line);
-      background: #fbfaf7;
+      background: var(--surface-subtle);
     }
     .pm-tabs { display: flex; gap: 2px; }
     .pm-tab {
@@ -169,8 +223,8 @@
     }
     .pm-tab:hover { color: var(--ink); }
     .pm-tab.active {
-      background: var(--ink);
-      color: #fff;
+      background: var(--btn-solid-bg);
+      color: var(--btn-solid-ink);
     }
     .copy-btn {
       font-family: "IBM Plex Mono", monospace;
@@ -262,7 +316,7 @@
     }
     .feature code, .faq-a code, .cli-table code {
       font-size: 0.84em;
-      background: #efede6;
+      background: var(--inline-code-bg);
       color: var(--ink);
       padding: 1px 5px;
       border-radius: 4px;
@@ -288,10 +342,10 @@
       transition: background 0.15s ease;
     }
     .walk-tab:last-child { border-right: none; }
-    .walk-tab:hover { background: #fbfaf7; color: var(--ink); }
+    .walk-tab:hover { background: var(--surface-subtle); color: var(--ink); }
     .walk-tab.active {
-      background: var(--ink);
-      color: #fff;
+      background: var(--btn-solid-bg);
+      color: var(--btn-solid-ink);
     }
     .walk-tab .num {
       display: block;
@@ -350,7 +404,7 @@
     }
     .cli-head {
       padding: 12px 18px;
-      background: #fbfaf7;
+      background: var(--surface-subtle);
       border-bottom: 1px solid var(--line);
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.86rem;
@@ -456,6 +510,7 @@
       .feature-grid, .walk-tabs { grid-template-columns: 1fr; }
       .hero { padding: 44px 0 40px; }
       section { padding: 44px 0; }
+      .theme-label { display: none; }
     }
   </style>
 </head>
@@ -473,6 +528,11 @@
         <a href="#faq">FAQ</a>
       </nav>
       <div class="top-links">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to night mode" title="Toggle light / night mode">
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span class="theme-label">Night</span>
+        </button>
         <a href="https://pypi.org/project/kk-dl/" target="_blank" rel="noopener">PyPI</a>
         <a class="solid" href="https://github.com/codenotfound-tech/kk-dl" target="_blank" rel="noopener">GitHub</a>
       </div>
@@ -719,6 +779,22 @@ winget install Gyan.FFmpeg       # Windows</pre>
       });
     });
     bindCopy(document.getElementById("copyWalk"), () => walkCmd.textContent);
+
+    const themeToggle = document.getElementById("themeToggle");
+    const themeLabel = themeToggle.querySelector(".theme-label");
+    function syncThemeButton() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeLabel.textContent = isDark ? "Light" : "Night";
+      themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to night mode");
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+    }
+    syncThemeButton();
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("kk-dl-theme", next); } catch (_) {}
+      syncThemeButton();
+    });
   </script>
 </body>
 </html>
