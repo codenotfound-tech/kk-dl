@@ -245,17 +245,22 @@ Options:
 
 ```bash
 # Clone for local development
-git clone https://github.com/<your-username>/kk-dl.git
+git clone https://github.com/codenotfound-tech/kk-dl.git
 cd kk-dl
-uv sync --group dev --extra browser
+
+# Create a virtual environment and install editable package with dev dependencies
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -e ".[browser]" --group dev
 
 # Lint & format
-uv run ruff check src/ tests/
-uv run ruff format src/ tests/
+ruff check src/ tests/
+ruff format --check src/ tests/
 
 # Type check
-uv run mypy src/
+mypy --ignore-missing-imports src/
 
 # Run tests
-uv run pytest --cov=src/
+pytest --cov=src/
 ```

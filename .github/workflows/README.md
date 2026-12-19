@@ -1,12 +1,12 @@
 # CI/CD Workflows
 
-## CI — Pull Request Checks
+## CI — Pull Request & Main Branch Checks
 
-Trigger: `pull_request`
+Trigger: `push` to `main`, `pull_request` targeting `main`
 
-Runs on every PR against `main`:
-- **Matrix**: Python 3.10, 3.11, 3.12, 3.13 × Ubuntu, macOS, Windows
-- **Steps**: ruff linter, ruff format check, mypy type check, pytest
+Runs automatically on pushes and PRs against `main`:
+- **Matrix**: Python 3.9, 3.10, 3.11, 3.12, 3.13 × Ubuntu, macOS, Windows
+- **Steps**: `ruff check`, `ruff format --check`, `mypy`, `pytest --cov=src/`
 
 All steps must pass before merging.
 
@@ -28,8 +28,8 @@ git pull origin main
 #    v0.2.1 — bug fixes, minor improvements (last number)
 #    v1.0.0 — major release (first number)
 
-# 3. Set version and tag
-uv version 0.2.1
+# 3. Update version in pyproject.toml, commit, and tag
+#    Edit `version = "0.2.1"` in pyproject.toml
 git add pyproject.toml
 git commit -m "Bump version to 0.2.1"
 git tag v0.2.1
